@@ -11,4 +11,12 @@ return {
 			root = "./src",
 		},
 	},
+	lute = {
+		lint = {
+			ruleconfigs = {
+				if_same_then_else = { off = false },
+				restricted_security = { options = { context = "plugin" } },
+			},
+		},
+	},
 }

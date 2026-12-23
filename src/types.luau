@@ -1,8 +1,10 @@
--- `type` is one of "string", "number", "integer", "boolean", "object", or
--- "array". "object" requires string-keyed tables and "array" requires a
--- contiguous 1..n sequence; an empty table satisfies either (JSON's `[]` and
--- `{}` both decode to the same value). Validation stops at that shape — the
--- element/field types inside a container are the action's to check in run.
+--[[
+	`type` is one of "string", "number", "integer", "boolean", "object", or
+	"array". "object" requires string-keyed tables and "array" requires a
+	contiguous 1..n sequence; an empty table satisfies either (JSON's `[]` and
+	`{}` both decode to the same value). Validation stops at that shape — the
+	element/field types inside a container are the action's to check in run.
+]]
 export type InputSchemaProperty = {
 	type: string,
 	description: string?,
@@ -17,11 +19,13 @@ export type InputSchema = {
 	[string]: unknown,
 }
 
--- Params have already been validated against the action's inputSchema by the
--- time run is called: required params are present, typed params match their
--- declared type, and unknown params have been rejected. Anything the schema
--- can't express (non-empty strings, instance-at-path, ordering rules) is still
--- the action's job.
+--[[
+	Params have already been validated against the action's inputSchema by the
+	time run is called: required params are present, typed params match their
+	declared type, and unknown params have been rejected. Anything the schema
+	can't express (non-empty strings, instance-at-path, ordering rules) is still
+	the action's job.
+]]
 export type Action<Context> = {
 	name: string,
 	title: string,
@@ -47,6 +51,7 @@ export type Manifest = {
 	actions: { ManifestEntry },
 }
 
+-- lute-lint-ignore(no_error_field)
 export type ActionResult = {
 	ok: boolean,
 	result: unknown?,

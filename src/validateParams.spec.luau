@@ -1,12 +1,15 @@
 local JestGlobals = require("@pkg/JestGlobals")
 
+local types = require("@root/types")
 local validateParams = require("@root/validateParams")
+
+type InputSchema = types.InputSchema
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local it = JestGlobals.it
 
-local SCHEMA = {
+local SCHEMA: InputSchema = {
 	type = "object",
 	properties = {
 		story = { type = "string", description = "Path to a .story ModuleScript" },
@@ -15,10 +18,18 @@ local SCHEMA = {
 		enabled = { type = "boolean" },
 		controls = { type = "object" },
 		tags = { type = "array" },
-		screen = { type = "string", enum = { "Home", "Settings", "About", "Logs" } },
+		screen = {
+			type = "string",
+			enum = {
+				"Home",
+				"Settings",
+				"About",
+				"Logs",
+			},
+		},
 	},
 	required = { "story" },
-} :: any
+}
 
 describe("validateParams", function()
 	it("turns nil params into an empty table when there is no schema", function()
@@ -107,7 +118,7 @@ describe("validateParams", function()
 	end)
 
 	it("rejects a table with mixed keys", function()
-		-- selene: allow(mixed_table)
+		-- lute-lint-ignore(mixed_table)
 		local _, err = validateParams("act", SCHEMA, { story = "s", controls = { "a", named = true } })
 
 		expect(err :: string).toContain('param "controls" must be an object, got a table with mixed keys')
@@ -127,7 +138,8 @@ describe("validateParams", function()
 	end)
 
 	it("explains when an action takes no params at all", function()
-		local _, err = validateParams("act", { type = "object" } :: any, { anything = true })
+		local emptySchema: InputSchema = { type = "object" }
+		local _, err = validateParams("act", emptySchema, { anything = true })
 
 		expect(err :: string).toContain('unknown param "anything" — this action takes no params')
 	end)

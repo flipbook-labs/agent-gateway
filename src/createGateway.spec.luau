@@ -5,6 +5,7 @@ local JestGlobals = require("@pkg/JestGlobals")
 local constants = require("@root/constants")
 local createActionRegistry = require("@root/createActionRegistry")
 local createGateway = require("@root/createGateway")
+local types = require("@root/types")
 
 local afterEach = JestGlobals.afterEach
 local describe = JestGlobals.describe
@@ -13,21 +14,28 @@ local it = JestGlobals.it
 
 type Context = {}
 
-local function makeRegistry(actions: { any }?, configOverrides: { [string]: any }?)
-	local config = {
+type Action = types.Action<Context>
+type ActionResult = types.ActionResult
+type Config = types.Config
+type Manifest = types.Manifest
+
+type ConfigOverrides = {
+	description: string?,
+	instructions: string?,
+}
+
+local function makeRegistry(actions: { Action }?, configOverrides: ConfigOverrides?)
+	local config: Config = {
 		name = "TestGateway",
+		description = if configOverrides then configOverrides.description else nil,
+		instructions = if configOverrides then configOverrides.instructions else nil,
 	}
-	if configOverrides then
-		for k, v in configOverrides do
-			(config :: any)[k] = v
-		end
-	end
-	return createActionRegistry(config, {} :: Context, actions or {})
+	return createActionRegistry<<Context>>(config, {}, actions or {})
 end
 
-local function invoke(parent: Instance, name: string, request: any): any
+local function invoke(parent: Instance, name: string, request: unknown): ActionResult
 	local bf = parent:FindFirstChild(name) :: BindableFunction
-	return bf:Invoke(request)
+	return bf:Invoke(request) :: ActionResult
 end
 
 describe("createGateway", function()
@@ -44,18 +52,15 @@ describe("createGateway", function()
 		end
 	end)
 
-	local function setup(actions: { any }?, configOverrides: { [string]: any }?)
+	local function setup(actions: { Action }?, configOverrides: ConfigOverrides?)
 		parent = Instance.new("Folder")
 		local registry = makeRegistry(actions, configOverrides)
-		local config = {
+		local config: Config = {
 			name = "TestGateway",
 			parent = parent,
+			description = if configOverrides then configOverrides.description else nil,
+			instructions = if configOverrides then configOverrides.instructions else nil,
 		}
-		if configOverrides then
-			for k, v in configOverrides do
-				(config :: any)[k] = v
-			end
-		end
 		cleanup = createGateway(registry, config)
 		return registry
 	end
@@ -91,7 +96,7 @@ describe("createGateway", function()
 				title = "First",
 				description = "An action",
 				inputSchema = nil,
-				run = function(): any
+				run = function(): unknown
 					return nil
 				end,
 			},
@@ -100,16 +105,17 @@ describe("createGateway", function()
 				title = "Second",
 				description = "Another action",
 				inputSchema = nil,
-				run = function(): any
+				run = function(): unknown
 					return nil
 				end,
 			},
 		})
 
 		local result = invoke(parent, "TestGateway", { method = "list" })
+		local manifest = result.result :: Manifest
 
 		expect(result.ok).toBe(true)
-		expect(#result.result.actions).toBe(2)
+		expect(#manifest.actions).toBe(2)
 	end)
 
 	it("list includes the gateway identity and instructions", function()
@@ -119,12 +125,13 @@ describe("createGateway", function()
 		})
 
 		local result = invoke(parent, "TestGateway", { method = "list" })
+		local manifest = result.result :: Manifest
 
 		expect(result.ok).toBe(true)
-		expect(result.result.protocolVersion).toBe(constants.PROTOCOL_VERSION)
-		expect(result.result.name).toBe("TestGateway")
-		expect(result.result.description).toBe("A test gateway")
-		expect(result.result.instructions).toBe("Do the test things.")
+		expect(manifest.protocolVersion).toBe(constants.PROTOCOL_VERSION)
+		expect(manifest.name).toBe("TestGateway")
+		expect(manifest.description).toBe("A test gateway")
+		expect(manifest.instructions).toBe("Do the test things.")
 	end)
 
 	it("call dispatches an action", function()
@@ -134,7 +141,7 @@ describe("createGateway", function()
 				title = "Ping",
 				description = "Returns pong",
 				inputSchema = nil,
-				run = function(): any
+				run = function(): unknown
 					return "pong"
 				end,
 			},

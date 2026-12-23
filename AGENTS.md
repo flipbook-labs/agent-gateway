@@ -12,7 +12,7 @@ Complete every step below before you write any code, tests, changelog entries, o
    rokit install && lute run install
    ```
 
-   `rokit install` puts `lute`, `luau-lsp`, `stylua`, and `selene` on PATH. `lute run install` copies the Lute packages declared in [`pkg.luau`](pkg.luau) into `.lpm/<key>@<rev>` folders, which scripts require through the `@lpm` alias in [`.config.luau`](.config.luau), and installs the Wally runtime dependencies into `Packages/`. The shared skills library is a dev dependency, so it lands in `.lpm/` for you to read but is not shipped with the package. Without this step the skills are not on disk.
+   `rokit install` puts `lute`, `luau-lsp`, and `stylua` on PATH. `lute run install` copies the Lute packages declared in [`pkg.luau`](pkg.luau) into `.lpm/<key>@<rev>` folders, which scripts require through the `@lpm` alias in [`.config.luau`](.config.luau), and installs the Wally runtime dependencies into `Packages/`. The shared skills library is a dev dependency, so it lands in `.lpm/` for you to read but is not shipped with the package. Without this step the skills are not on disk.
 
 2. Find the skills folder: it's `.lpm/agent-skills@<rev>`, where `<rev>` is the `agent-skills` rev in [`pkg.luau`](pkg.luau). Use that path wherever `<skills>` appears below.
 
@@ -37,7 +37,7 @@ Skills are living documents. When your work here contradicts a skill (a renamed 
 
 ## Repo specifics
 
-- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, `stylua`, and `selene` on PATH.
+- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, and `stylua` on PATH.
 - `lute run --list` shows the available scripts: `install`, `build` (`--channel dev`/`prod`), `build-example`, `lint`, `analyze`, and `test`.
 - Tests are `*.spec.luau` files alongside the code they cover. Run the suite with `lute run test`.
 - A repo-local end-to-end runbook lives at [`.claude/skills/e2e/SKILL.md`](.claude/skills/e2e/SKILL.md): build the example Studio plugin, install it, then discover and invoke its actions through the gateway from inside Studio. Unlike the shared library, this one sits under `.claude/skills/`, so the Skill tool surfaces it directly. The shared library also carries `agent-gateway/use-agent-gateway`, which covers driving a gateway over the Studio MCP server.

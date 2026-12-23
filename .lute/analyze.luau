@@ -1,5 +1,5 @@
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local path = require("@std/path")
 local system = require("@std/system")
 
@@ -56,10 +56,12 @@ local function analyzeRobloxSource()
 	})
 
 	if args:has("include-build") then
-		-- The build output uses converted (Roblox-style) requires, so it needs a
-		-- sourcemap that maps the package instance to the build tree rather than
-		-- to src. Without this, luau-lsp reports "unsupported path" for every
-		-- cross-module require in the build.
+		--[[
+			The build output uses converted (Roblox-style) requires, so it needs a
+			sourcemap that maps the package instance to the build tree rather than
+			to src. Without this, luau-lsp reports "unsupported path" for every
+			cross-module require in the build.
+		]]
 		run("rojo", {
 			"sourcemap",
 			project.ROJO_DEFAULT_PROJECT,
@@ -77,10 +79,12 @@ local function analyzeRobloxSource()
 	end
 end
 
--- The example uses require-by-string and consumes AgentGateway as a DataModel
--- instance, so it needs a sourcemap to resolve those requires and the Roblox
--- types. example-build maps AgentGateway to the library source, so unlike a
--- dist-based sourcemap this needs no prior build.
+--[[
+	The example uses require-by-string and consumes AgentGateway as a DataModel
+	instance, so it needs a sourcemap to resolve those requires and the Roblox
+	types. example-build maps AgentGateway to the library source, so unlike a
+	dist-based sourcemap this needs no prior build.
+]]
 local function analyzeExampleSource()
 	run("rojo", {
 		"sourcemap",

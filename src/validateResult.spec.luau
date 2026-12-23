@@ -29,7 +29,7 @@ describe("validateResult", function()
 	end)
 
 	it("rejects mixed string and number keys", function()
-		-- selene: allow(mixed_table)
+		-- lute-lint-ignore(mixed_table)
 		local problem = validateResult({ mixed = { "positional", named = true } })
 
 		expect(problem).toContain("result.mixed mixes string and number keys")
@@ -45,7 +45,8 @@ describe("validateResult", function()
 	end)
 
 	it("rejects non-string non-number keys", function()
-		local problem = validateResult({ [true :: any] = 1 })
+		local invalid: { [unknown]: unknown } = { [true] = 1 }
+		local problem = validateResult(invalid)
 
 		expect(problem).toContain("has a boolean key")
 	end)
