@@ -6,7 +6,7 @@ type InputSchemaProperty = types.InputSchemaProperty
 -- An empty table is an ambiguous `{}`: JSON's `[]` and `{}` both decode to it,
 -- so it can't be told apart and is accepted as either an array or an object.
 -- Non-empty tables classify by their keys.
-local function isArrayLike(tbl: { [any]: unknown }): boolean
+local function isArrayLike(tbl: { [unknown]: unknown }): boolean
 	if next(tbl) == nil then
 		return true
 	end
@@ -23,7 +23,7 @@ local function isArrayLike(tbl: { [any]: unknown }): boolean
 	return count == #tbl
 end
 
-local function isObjectLike(tbl: { [any]: unknown }): boolean
+local function isObjectLike(tbl: { [unknown]: unknown }): boolean
 	if next(tbl) == nil then
 		return true
 	end
@@ -45,15 +45,15 @@ local function typeMatches(value: unknown, schemaType: string): boolean
 	elseif schemaType == "boolean" then
 		return type(value) == "boolean"
 	elseif schemaType == "object" then
-		return type(value) == "table" and isObjectLike(value :: { [any]: unknown })
+		return type(value) == "table" and isObjectLike(value :: { [unknown]: unknown })
 	elseif schemaType == "array" then
-		return type(value) == "table" and isArrayLike(value :: { [any]: unknown })
+		return type(value) == "table" and isArrayLike(value :: { [unknown]: unknown })
 	end
 	return false
 end
 
 local function withArticle(schemaType: string): string
-	local firstLetter = string.sub(schemaType, 1, 1)
+	local firstLetter = schemaType:sub(1, 1)
 	return if string.find("aeiou", firstLetter, 1, true) then `an {schemaType}` else `a {schemaType}`
 end
 
@@ -71,7 +71,7 @@ local function describeActual(value: unknown): string
 	if type(value) ~= "table" then
 		return type(value)
 	end
-	local tbl = value :: { [any]: unknown }
+	local tbl = value :: { [unknown]: unknown }
 	if next(tbl) == nil then
 		return "an empty table"
 	elseif isArrayLike(tbl) then
@@ -95,7 +95,7 @@ local function describeProperty(property: InputSchemaProperty?): string
 	return ` ({property.type})`
 end
 
-local function sortedNames(map: { [string]: unknown }): { string }
+local function sortedNames<T>(map: { [string]: T }): { string }
 	local names = {}
 	for name in map do
 		table.insert(names, name)
@@ -127,10 +127,12 @@ local function validateParams(
 
 	local fields = params :: { [string]: unknown }
 
-	-- The protocol models params as a named-argument object, and run's contract
-	-- is { [string]: unknown }. Enforce string keys here — before the
-	-- schema-less shortcut below — so every action, schema or not, is handed the
-	-- shape its type promises rather than a stray array like { "a", "b" }.
+	--[[
+		The protocol models params as a named-argument object, and run's contract
+		is { [string]: unknown }. Enforce string keys here — before the
+		schema-less shortcut below — so every action, schema or not, is handed the
+		shape its type promises rather than a stray array like { "a", "b" }.
+	]]
 	for key in fields do
 		if type(key) ~= "string" then
 			return nil,

@@ -2,6 +2,7 @@ local JestGlobals = require("@pkg/JestGlobals")
 
 local constants = require("@root/constants")
 local createActionRegistry = require("@root/createActionRegistry")
+local types = require("@root/types")
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -11,7 +12,11 @@ type Context = {
 	value: string,
 }
 
-local defaultConfig = {
+type Action = types.Action<Context>
+type Config = types.Config
+type InputSchema = types.InputSchema
+
+local defaultConfig: Config = {
 	name = "TestGateway",
 }
 
@@ -19,13 +24,14 @@ local defaultContext: Context = {
 	value = "ctx",
 }
 
-local function makeAction(name: string, run: ((ctx: Context, params: any) -> any)?)
+-- lute-lint-ignore(no_constructor_function)
+local function makeAction(name: string, run: ((ctx: Context, params: { [string]: unknown }) -> unknown)?): Action
 	return {
 		name = name,
 		title = name,
 		description = `Action {name}`,
 		inputSchema = nil,
-		run = run or function(_ctx: Context, _params: any): any
+		run = run or function(_ctx: Context, _params: { [string]: unknown }): unknown
 			return nil
 		end,
 	}
@@ -34,10 +40,10 @@ end
 describe("createActionRegistry", function()
 	describe("dispatch", function()
 		it("passes context and params to the action", function()
-			local captured: { ctx: Context?, params: any? } = {}
+			local captured: { ctx: Context?, params: { [string]: unknown }? } = {}
 
 			local registry = createActionRegistry(defaultConfig, defaultContext, {
-				makeAction("greet", function(ctx, params): any
+				makeAction("greet", function(ctx, params): unknown
 					captured.ctx = ctx
 					captured.params = params
 					return "hello"
@@ -53,10 +59,10 @@ describe("createActionRegistry", function()
 		end)
 
 		it("passes an empty table to the action when params are nil", function()
-			local captured: { params: any? } = {}
+			local captured: { params: { [string]: unknown }? } = {}
 
 			local registry = createActionRegistry(defaultConfig, defaultContext, {
-				makeAction("noParams", function(_ctx, params): any
+				makeAction("noParams", function(_ctx, params): unknown
 					captured.params = params
 					return "done"
 				end),
@@ -70,8 +76,8 @@ describe("createActionRegistry", function()
 
 		it("returns ok=true with the action return value on success", function()
 			local registry = createActionRegistry(defaultConfig, defaultContext, {
-				makeAction("add", function(_ctx, params): any
-					return params.a + params.b
+				makeAction("add", function(_ctx, params): unknown
+					return (params.a :: number) + (params.b :: number)
 				end),
 			})
 
@@ -83,7 +89,7 @@ describe("createActionRegistry", function()
 
 		it("returns ok=false with error string when the action throws", function()
 			local registry = createActionRegistry(defaultConfig, defaultContext, {
-				makeAction("boom", function(): any
+				makeAction("boom", function(): unknown
 					error("something went wrong")
 				end),
 			})
@@ -119,8 +125,10 @@ describe("createActionRegistry", function()
 
 		it("returns ok=false when the action result cannot be JSON-encoded", function()
 			local registry = createActionRegistry(defaultConfig, defaultContext, {
-				makeAction("leaky", function(): any
-					return { instance = Instance.new("Folder") }
+				makeAction("leaky", function(): unknown
+					return {
+						instance = Instance.new("Folder"),
+					}
 				end),
 			})
 
@@ -133,7 +141,7 @@ describe("createActionRegistry", function()
 
 		it("allows a nil action result", function()
 			local registry = createActionRegistry(defaultConfig, defaultContext, {
-				makeAction("nothing", function(): any
+				makeAction("nothing", function(): unknown
 					return nil
 				end),
 			})
@@ -146,7 +154,11 @@ describe("createActionRegistry", function()
 	end)
 
 	describe("params validation", function()
-		local function makeSchemaAction(name: string, inputSchema: any, run: ((ctx: Context, params: any) -> any)?)
+		local function makeSchemaAction(
+			name: string,
+			inputSchema: InputSchema?,
+			run: ((ctx: Context, params: { [string]: unknown }) -> unknown)?
+		): Action
 			local action = makeAction(name, run)
 			action.inputSchema = inputSchema
 			return action
@@ -159,7 +171,7 @@ describe("createActionRegistry", function()
 				storybook = { type = "string", description = "Optional path to a .storybook ModuleScript" },
 			},
 			required = { "story" },
-		}, function(_ctx, params): any
+		}, function(_ctx, params): unknown
 			return params.story
 		end)
 
@@ -222,7 +234,7 @@ describe("createActionRegistry", function()
 
 		it("accepts valid params and does not call run on invalid ones", function()
 			local calls = 0
-			local action = makeSchemaAction("openStory", openStory.inputSchema, function(_ctx, params): any
+			local action = makeSchemaAction("openStory", openStory.inputSchema, function(_ctx, params): unknown
 				calls += 1
 				return params.story
 			end)
@@ -239,9 +251,9 @@ describe("createActionRegistry", function()
 		end)
 
 		it("passes any table through for an action with no schema", function()
-			local captured: { params: any? } = {}
+			local captured: { params: { [string]: unknown }? } = {}
 			local registry = createActionRegistry(defaultConfig, defaultContext, {
-				makeAction("free", function(_ctx, params): any
+				makeAction("free", function(_ctx, params): unknown
 					captured.params = params
 					return true
 				end),
@@ -274,7 +286,7 @@ describe("createActionRegistry", function()
 
 		it("throws when an inputSchema is not an object schema", function()
 			local action = makeAction("bad")
-			action.inputSchema = { type = "string" } :: any
+			action.inputSchema = { type = "string" }
 
 			expect(function()
 				createActionRegistry(defaultConfig, defaultContext, { action })
@@ -289,7 +301,7 @@ describe("createActionRegistry", function()
 					real = { type = "string" },
 				},
 				required = { "missing" },
-			} :: any
+			}
 
 			expect(function()
 				createActionRegistry(defaultConfig, defaultContext, { action })
@@ -303,7 +315,7 @@ describe("createActionRegistry", function()
 				properties = {
 					weird = { type = "function" },
 				},
-			} :: any
+			}
 
 			expect(function()
 				createActionRegistry(defaultConfig, defaultContext, { action })
@@ -325,7 +337,7 @@ describe("createActionRegistry", function()
 		end)
 
 		it("includes the gateway identity and instructions from config", function()
-			local config = {
+			local config: Config = {
 				name = "TestGateway",
 				description = "A gateway for tests",
 				instructions = "Call the test actions in order.",
@@ -340,7 +352,7 @@ describe("createActionRegistry", function()
 		end)
 
 		it("includes the correct fields in each manifest entry", function()
-			local schema = {
+			local schema: InputSchema = {
 				type = "object",
 				properties = {
 					value = { type = "string" },
@@ -351,8 +363,8 @@ describe("createActionRegistry", function()
 					name = "myAction",
 					title = "My Action",
 					description = "Does something",
-					inputSchema = schema :: any,
-					run = function(): any
+					inputSchema = schema,
+					run = function(): unknown
 						return nil
 					end,
 				},

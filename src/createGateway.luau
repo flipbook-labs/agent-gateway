@@ -23,10 +23,12 @@ local function createGateway(registry: Registry, config: Config): () -> ()
 	local gateway = Instance.new("BindableFunction")
 	gateway.Name = config.name
 
-	-- The tag and attributes make the gateway discoverable and self-describing
-	-- without invoking it: an agent with zero prior knowledge can find every
-	-- gateway via CollectionService:GetTagged(constants.TAG), then read what it
-	-- is and how to talk to it off the instance.
+	--[[
+		The tag and attributes make the gateway discoverable and self-describing
+		without invoking it: an agent with zero prior knowledge can find every
+		gateway via CollectionService:GetTagged(constants.TAG), then read what it
+		is and how to talk to it off the instance.
+	]]
 	CollectionService:AddTag(gateway, constants.TAG)
 	gateway:SetAttribute("ProtocolVersion", constants.PROTOCOL_VERSION)
 	gateway:SetAttribute("Usage", constants.USAGE)
@@ -38,6 +40,7 @@ local function createGateway(registry: Registry, config: Config): () -> ()
 		if type(request) ~= "table" then
 			return {
 				ok = false,
+				-- lute-lint-ignore(no_error_field)
 				error = `malformed request: expected a table, got {type(request)}. {constants.REQUEST_GRAMMAR}`,
 			}
 		end
@@ -56,6 +59,7 @@ local function createGateway(registry: Registry, config: Config): () -> ()
 			if type(action) ~= "string" then
 				return {
 					ok = false,
+					-- lute-lint-ignore(no_error_field)
 					error = "malformed request: call requires an action name string, got"
 						.. ` {type(action)}. {constants.REQUEST_GRAMMAR}`,
 				}
@@ -64,7 +68,8 @@ local function createGateway(registry: Registry, config: Config): () -> ()
 		else
 			return {
 				ok = false,
-				error = `malformed request: unknown method "{tostring(fields.method)}". {constants.REQUEST_GRAMMAR}`,
+				-- lute-lint-ignore(no_error_field)
+				error = `malformed request: unknown method "{fields.method}". {constants.REQUEST_GRAMMAR}`,
 			}
 		end
 	end

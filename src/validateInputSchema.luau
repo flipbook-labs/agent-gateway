@@ -24,19 +24,18 @@ local function validateInputSchema(actionName: string, inputSchema: InputSchema?
 	end
 
 	if inputSchema.type ~= "object" then
-		error(`action "{actionName}": inputSchema.type must be "object", got "{tostring(inputSchema.type)}"`)
+		error(`action "{actionName}": inputSchema.type must be "object", got "{inputSchema.type}"`)
 	end
 
-	local properties = inputSchema.properties
-	if properties ~= nil then
-		for propertyName, property in properties do
+	if inputSchema.properties ~= nil then
+		for propertyName, property in inputSchema.properties do
 			if type(property) ~= "table" then
 				error(`action "{actionName}": inputSchema property "{propertyName}" must be a table`)
 			end
 			if not SUPPORTED_PROPERTY_TYPES[property.type] then
 				error(
 					`action "{actionName}": inputSchema property "{propertyName}" has unsupported type`
-						.. ` "{tostring(property.type)}" (supported: string, number, integer, boolean, object, array)`
+						.. ` "{property.type}" (supported: string, number, integer, boolean, object, array)`
 				)
 			end
 
@@ -49,13 +48,12 @@ local function validateInputSchema(actionName: string, inputSchema: InputSchema?
 		end
 	end
 
-	local required = inputSchema.required
-	if required ~= nil then
-		for _, requiredName in required do
+	if inputSchema.required ~= nil then
+		for _, requiredName in inputSchema.required do
 			if type(requiredName) ~= "string" then
 				error(`action "{actionName}": inputSchema.required entries must be strings`)
 			end
-			if properties == nil or properties[requiredName] == nil then
+			if inputSchema.properties == nil or inputSchema.properties[requiredName] == nil then
 				error(`action "{actionName}": inputSchema.required names "{requiredName}" which is not in properties`)
 			end
 		end

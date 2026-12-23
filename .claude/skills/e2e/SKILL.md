@@ -28,7 +28,7 @@ AgentGateway exposes a plugin's actions to in-Studio agents through a single [`B
 From the repo root:
 
 ```sh
-rokit install      # installs pinned tools (rojo, lute, darklua, selene, ...)
+rokit install      # installs pinned tools (rojo, lute, darklua, stylua, ...)
 lute run install   # installs Lute packages + Wally dependencies and generates sourcemaps
 ```
 

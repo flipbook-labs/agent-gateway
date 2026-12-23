@@ -51,6 +51,7 @@ local function createActionRegistry<Context>(
 		if action == nil then
 			return {
 				ok = false,
+				-- lute-lint-ignore(no_error_field)
 				error = if #sortedActionNames == 0
 					then `unknown action: {name} — this gateway has no registered actions`
 					else `unknown action: {name} — available actions: {table.concat(sortedActionNames, ", ")}.`
@@ -62,6 +63,7 @@ local function createActionRegistry<Context>(
 		if validated == nil then
 			return {
 				ok = false,
+				-- lute-lint-ignore(no_error_field)
 				error = paramsError,
 			}
 		end
@@ -70,18 +72,22 @@ local function createActionRegistry<Context>(
 		if not ok then
 			return {
 				ok = false,
+				-- lute-lint-ignore(no_error_field)
 				error = tostring(value),
 			}
 		end
 
-		-- Agents read results by JSON-encoding them on their side of the
-		-- boundary; a result that can't encode (Instance, mixed-key table,
-		-- cycle) would fail or silently lose data there, where it looks like
-		-- the agent's fault instead of the action's.
+		--[[
+			Agents read results by JSON-encoding them on their side of the
+			boundary; a result that can't encode (Instance, mixed-key table,
+			cycle) would fail or silently lose data there, where it looks like
+			the agent's fault instead of the action's.
+		]]
 		local resultProblem = validateResult(value)
 		if resultProblem ~= nil then
 			return {
 				ok = false,
+				-- lute-lint-ignore(no_error_field)
 				error = `action {name} returned a result that cannot be JSON-encoded`
 					.. ` ({resultProblem}); this is a bug in the action, not in the request`,
 			}

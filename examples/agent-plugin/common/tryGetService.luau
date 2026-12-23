@@ -1,7 +1,7 @@
 -- Vendored from flipbook (flipbook-labs/flipbook:
 -- workspace/flipbook-core/src/Permissions/tryGetService.luau).
 local function tryGetService(serviceName: string): Instance?
-	local service
+	local service: Instance? = nil
 
 	pcall(function()
 		service = game:GetService(serviceName)

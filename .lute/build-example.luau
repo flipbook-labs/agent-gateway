@@ -1,5 +1,5 @@
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 
 local project = require("@repo/project")
 
@@ -28,16 +28,28 @@ assert(typeof(output) == "string", `bad value for output (string expected, got {
 -- which is all the example needs.
 run("lute", { "run", "build" })
 
--- Compile the example the same way as the library: convert its require-by-string
--- to Roblox requires with darklua. The sourcemap maps AgentGateway to the library
--- source so the `@agent-gateway` alias resolves to the right instance; darklua reads
--- it from the path configured in .darklua.json.
-run("rojo", { "sourcemap", project.ROJO_EXAMPLE_BUILD_PROJECT, "-o", project.DARKLUA_SOURCEMAP_PATH })
+--[[
+	Compile the example the same way as the library: convert its require-by-string
+	to Roblox requires with darklua. The sourcemap maps AgentGateway to the library
+	source so the `@agent-gateway` alias resolves to the right instance; darklua reads
+	it from the path configured in .darklua.json.
+]]
+run("rojo", {
+	"sourcemap",
+	project.ROJO_EXAMPLE_BUILD_PROJECT,
+	"-o",
+	project.DARKLUA_SOURCEMAP_PATH,
+})
 
 rmdir(project.EXAMPLE_BUILD_PATH)
 mkdir(project.EXAMPLE_BUILD_PATH)
 run("darklua", { "process", project.EXAMPLE_PATH, project.EXAMPLE_BUILD_PATH })
 
-run("rojo", { "build", project.ROJO_EXAMPLE_PROJECT, "-o", output })
+run("rojo", {
+	"build",
+	project.ROJO_EXAMPLE_PROJECT,
+	"-o",
+	output,
+})
 
 print(`Built example plugin to {output}`)

@@ -8,7 +8,7 @@
 	'result.instance is an Instance'.
 ]]
 
-local function findProblem(value: unknown, path: string, visiting: { [any]: boolean }): string?
+local function findProblem(value: unknown, path: string, visiting: { [unknown]: boolean }): string?
 	if value == nil then
 		return nil
 	end
@@ -52,7 +52,7 @@ local function findProblem(value: unknown, path: string, visiting: { [any]: bool
 	end
 
 	for key, child in fields do
-		local childPath = if type(key) == "string" then `{path}.{key}` else `{path}[{tostring(key)}]`
+		local childPath = if type(key) == "string" then `{path}.{key}` else `{path}[{key}]`
 		local problem = findProblem(child, childPath, visiting)
 		if problem ~= nil then
 			visiting[fields] = nil

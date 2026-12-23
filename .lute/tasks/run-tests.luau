@@ -1,14 +1,14 @@
 --!nocheck
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Jest = (require :: any)(ReplicatedStorage.Packages.Jest)
+local Jest = require(ReplicatedStorage.Packages.Jest)
 
 local root = ReplicatedStorage.Packages.AgentGateway
 
 local status, result = Jest.runCLI(root, {
 	verbose = false,
 	ci = false,
-	-- selene: allow(global_usage)
+	-- lute-lint-ignore(global_usage)
 	testPathPattern = _G.__JEST_TEST_PATH_PATTERN__,
 }, { root }):awaitStatus()
 

@@ -37,14 +37,15 @@ local function create(_context: Context): { Action }
 				},
 			},
 			run = function(_ctx, params)
-				local name = params.name
-
 				local part = Instance.new("Part")
-				part.Name = if type(name) == "string" and name ~= "" then name else "AgentPart"
+				part.Name = if type(params.name) == "string" and params.name ~= "" then params.name else "AgentPart"
 				part.Anchored = true
 				part.Parent = Workspace
 
-				return { name = part.Name, path = getInstancePath(part) }
+				return {
+					name = part.Name,
+					path = getInstancePath(part),
+				}
 			end,
 		},
 
@@ -59,13 +60,11 @@ local function create(_context: Context): { Action }
 				},
 			},
 			run = function(_ctx, params)
-				local targetPath = params.path
-
 				local target: Instance?
-				if type(targetPath) == "string" and targetPath ~= "" then
-					target = getInstanceFromPath(targetPath)
+				if type(params.path) == "string" and params.path ~= "" then
+					target = getInstanceFromPath(params.path)
 					if target == nil then
-						error(`no instance at path: {targetPath}`)
+						error(`no instance at path: {params.path}`)
 					end
 				else
 					target = Workspace
@@ -78,7 +77,10 @@ local function create(_context: Context): { Action }
 					table.insert(children, { name = child.Name, className = child.ClassName })
 				end
 
-				return { path = getInstancePath(target), children = children }
+				return {
+					path = getInstancePath(target),
+					children = children,
+				}
 			end,
 		},
 
@@ -113,7 +115,11 @@ local function create(_context: Context): { Action }
 				local previous = target.Name
 				target.Name = name
 
-				return { previous = previous, name = target.Name, path = getInstancePath(target) }
+				return {
+					previous = previous,
+					name = target.Name,
+					path = getInstancePath(target),
+				}
 			end,
 		},
 	}
